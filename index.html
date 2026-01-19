@@ -4,7 +4,36 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Document</title>
-    <script src="js/tictactoe.js"></script>
+    <link rel="stylesheet" href="css/styles.css" />
   </head>
-  <body></body>
+  <body>
+    <div id="init">
+      <form action="">
+        <label for="player1">Player 1:</label>
+        <input type="text" name="player1" id="player1" />
+        <label for="player2">Player 2:</label>
+        <input type="text" name="player2" id="player2" />
+        <button id="start-button">Start game</button>
+      </form>
+    </div>
+    <div id="game" class="hidden">
+      <div>Current player: <span id="player-name">Andres</span></div>
+      <div class="game-container">
+        <button class="cell" data-x-position="1" data-y-position="1"></button>
+        <button class="cell" data-x-position="1" data-y-position="2"></button>
+        <button class="cell" data-x-position="1" data-y-position="3"></button>
+        <button class="cell" data-x-position="2" data-y-position="1"></button>
+        <button class="cell" data-x-position="2" data-y-position="2"></button>
+        <button class="cell" data-x-position="2" data-y-position="3"></button>
+        <button class="cell" data-x-position="3" data-y-position="1"></button>
+        <button class="cell" data-x-position="3" data-y-position="2"></button>
+        <button class="cell" data-x-position="3" data-y-position="3"></button>
+      </div>
+    </div>
+    <div id="results" class="hidden">
+      <p>Winner <span id="winner-name">Player X</span></p>
+      <button type="button" id="restart-button">Restart</button>
+    </div>
+  </body>
+  <script async src="js/tictactoe.js"></script>
 </html>

@@ -27,26 +27,10 @@ function Player(name, mark) {
   return { name, mark };
 }
 
-function gameEngine() {
+const gameEngine = (function () {
   let P1 = Player("Andres", "X");
   let P2 = Player("Laura", "O");
   let currentPlayer = P1;
-
-  const start = () => {
-    gameOver = false;
-    while (!gameOver) {
-      console.log(gameboard.getBoard());
-
-      let x_position = prompt("x position:");
-      if (x_position == "s") break;
-
-      let y_position = prompt("y position:");
-
-      markCell(x_position, y_position);
-
-      gameOver = verifyWinner();
-    }
-  };
 
   const getCurrentPlayer = () => currentPlayer;
 
@@ -61,9 +45,11 @@ function gameEngine() {
       gameboard.getCell(x_index, y_index) === null
     ) {
       gameboard.setCell(x_index, y_index, currentPlayer.mark);
-      switchPlayer();
+
+      return true;
     } else {
       console.log(currentPlayer.name + ", please select another cell");
+      return false;
     }
   };
 
@@ -131,7 +117,72 @@ function gameEngine() {
     return returnValue;
   };
 
-  return { start, getCurrentPlayer, markCell };
-}
+  return { P1, P2, getCurrentPlayer, markCell, verifyWinner, switchPlayer };
+})();
 
-let game = gameEngine();
+const displayController = (function () {
+  let initDiv = document.querySelector("#init");
+  let gameDiv = document.querySelector("#game");
+  let resultsDiv = document.querySelector("#results");
+
+  let p1Input = document.querySelector("#player1");
+  let p2Input = document.querySelector("#player2");
+
+  let startButton = document.querySelector("#start-button");
+  let buttons = document.querySelectorAll(".cell");
+  let playerNameSpan = document.querySelector("#player-name");
+
+  let restartButton = document.querySelector("#restart-button");
+  let winnerSpan = document.querySelector("#winner-name");
+
+  startButton.addEventListener("click", (e) => {
+    e.preventDefault();
+    gameboard.reset();
+    gameEngine.P1.name = p1Input.value;
+    gameEngine.P2.name = p2Input.value;
+    playerNameSpan.textContent = gameEngine.getCurrentPlayer().name;
+    initDiv.classList.toggle("hidden");
+    gameDiv.classList.toggle("hidden");
+  });
+
+  buttons.forEach((element) => {
+    element.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (!gameEngine.verifyWinner()) {
+        let button = e.target;
+        x_position = button.getAttribute("data-x-position");
+        y_position = button.getAttribute("data-y-position");
+
+        currentPlayerMark = gameEngine.getCurrentPlayer().mark;
+
+        // If position is valid
+        if (gameEngine.markCell(x_position, y_position)) {
+          button.textContent = currentPlayerMark;
+          // Verify winner
+          if (gameEngine.verifyWinner()) {
+            gameDiv.classList.toggle("hidden");
+            resultsDiv.classList.toggle("hidden");
+            winnerSpan.textContent = gameEngine.getCurrentPlayer().name;
+          } else {
+            // if there is no winner
+            gameEngine.switchPlayer();
+            playerNameSpan.textContent = gameEngine.getCurrentPlayer().name;
+          }
+        }
+      }
+    });
+  });
+
+  restartButton.addEventListener("click", (e) => {
+    e.preventDefault();
+
+    initDiv.classList.toggle("hidden");
+    resultsDiv.classList.toggle("hidden");
+
+    buttons.forEach((element) => {
+      element.textContent = "";
+    });
+  });
+
+  return { buttons };
+})();
